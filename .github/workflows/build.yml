@@ -41,7 +41,7 @@ concurrency:
 jobs:
   check:
     name: check
-    uses: divbast/ci/.github/workflows/app-check.yml@e53a41559d52737dfc61155aa30eac70f44f2218 # v5.21.0
+    uses: divbast/ci/.github/workflows/app-check.yml@5ec44e89ff8d598658bb1164f7c3cc894ec9ca62 # v5.22.0
     with:
       # The one stage that reaches outside this repository: it fetches
       # LibreSpeed and asks whether its tag still names the pinned commit.
@@ -84,7 +84,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main'
       && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    uses: divbast/ci/.github/workflows/app-publish.yml@e53a41559d52737dfc61155aa30eac70f44f2218 # v5.21.0
+    uses: divbast/ci/.github/workflows/app-publish.yml@5ec44e89ff8d598658bb1164f7c3cc894ec9ca62 # v5.22.0
     with:
       image: ghcr.io/divbast/librespeed
       version-arg: LIBRESPEED_VERSION
