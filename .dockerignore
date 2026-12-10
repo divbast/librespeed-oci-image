@@ -2,6 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Aryan Ameri <github@aryan.ameri.coffee>
 
 .ci/
+# divbast/ci's PHP probe, which the lint stage hands PHPStan
+!.ci/harness/probe/php/probe.php
 vendor/
 .agents/
 .superpowers/

@@ -14,8 +14,13 @@ parameters:
         - rootfs/usr/local/share/librespeed-login/login.php
         - test/probe
 
-    # Scanned for definitions, not analysed. test/probe/app.php runs beside
-    # divbast/ci's PHP probe, probe.php, and uses what it defines.
+    # Scanned for definitions, not analysed. The lint stage puts
+    # LibreSpeed's tree where the image has it: the bootstrap makes the
+    # database with telemetry_db.php's getPdo(), and /healthz opens the ISP
+    # database with the MaxMind reader inside geoip2.phar, as getIP.php
+    # does. test/probe/app.php runs beside divbast/ci's PHP probe,
+    # probe.php, and uses what it defines.
     scanFiles:
-        - stubs/librespeed-image.php
+        - /var/www/librespeed/results/telemetry_db.php
+        - phar:///var/www/librespeed/backend/geoip2.phar/vendor/maxmind-db/reader/src/MaxMind/Db/Reader.php
         - .ci/harness/probe/php/probe.php

@@ -258,6 +258,16 @@ function ensureSalt(): void {
 }
 
 /**
+ * Upstream's getPdo(true). Its PHPDoc says PDO|false, but asked for an
+ * error message it returns one, a string, in place of false. Typed as
+ * that PHPDoc, the caller's check for the message would read as dead
+ * code, so this returns mixed and the caller checks what it got.
+ */
+function upstreamPdo(): mixed {
+    return getPdo(true);
+}
+
+/**
  * The database and its table, made by upstream's own getPdo(), so the
  * schema is always upstream's. Upstream would make them only with the first
  * result, and until then the health check would find no database to read.
@@ -279,7 +289,7 @@ function createDatabase(): void {
         fail("cannot run $telemetryDb from " . RESULTS_DIR . ': this is not a complete LibreSpeed image');
     }
     require_once $telemetryDb;
-    $pdo = getPdo(true);
+    $pdo = upstreamPdo();
     if (!@chdir($startDir)) {
         fail("cannot return to $startDir");
     }

@@ -339,7 +339,7 @@ breaking change.
 ## Key commands
 
 - `just setup` — fetch divbast/ci into `.ci/` at the commit the workflows
-  pin, then install the pinned toolchain and PHPStan. One command on a
+  pin, then install the pinned toolchain. One command on a
   fresh clone, and again whenever the pin moves; `just lint` fails, naming
   it, when `.ci` is not at the pinned commit (`ci-fresh`)
 - `just build` — build the image locally. It does not verify the images it
@@ -356,7 +356,8 @@ breaking change.
 - `just lint` — pinact, zizmor, actionlint, ShellCheck and shfmt, the Go
   gates (the compiler, `go vet`, `go fix -diff`, `go mod tidy -diff`,
   `golangci-lint fmt --diff` and `golangci-lint run`), `go-test`, `reuse
-  lint`, hadolint, `docker build --check` and PHPStan. `go-test` runs every
+  lint`, hadolint, `docker build --check` and PHPStan, which runs in the
+  Containerfile's `lint` stage (`docker build --target lint`). `go-test` runs every
   Go test under the race detector: `TestEnvDocs` and `TestUpstreamLayout`
   among them, which need no network and no image, while the acceptance
   suite skips when `IMAGE` is unset
@@ -388,20 +389,26 @@ breaking change.
 - **`just scan` needs `skopeo` on `PATH`.** It reads the published image with
   [skopeo](https://github.com/containers/skopeo), which no `mise.toml` entry
   provides, so `just ci` needs it too. CI runners already have it
-- **PHP is a deliberate exception.** `php` and
-  `composer` come from the host, not from mise: mise's only PHP backend
-  compiles PHP from source, which is minutes added to every CI run in order to
-  analyse a handful of files. PHPStan is therefore pinned by `composer.lock`,
-  and `phpstan.neon` sets `phpVersion` so the *analysis target* is fixed no
-  matter which PHP runs the analyser
-- **So this repository carries `composer.json`, `composer.lock` and a
-  `vendor/`, and that deserves an explanation**, because the image's whole
-  claim is that no PHP toolchain reaches it. None of it does. The Containerfile
-  copies named paths and never the build context, `vendor/` is gitignored, and
-  `.dockerignore` excludes it too so that a `COPY` written broadly at some
-  later date cannot quietly change the answer. `composer.json` has no `require`
-  section, no `autoload` and no package name on purpose: Composer is asked to
-  install a linter here, not to make this a PHP project
+- **PHP is a deliberate exception.** PHPStan runs in the Containerfile's
+  `lint` stage, not from mise: mise's only PHP backend compiles PHP from
+  source, which is minutes added to every CI run in order to analyse a
+  handful of files. The stage builds on the digest-pinned `composer` image,
+  installs PHPStan from `composer.lock`, and puts LibreSpeed's tree at
+  `/var/www/librespeed` as the image has it, so every file the image's PHP
+  requires is there and what it uses from upstream, `getPdo()` and the
+  MaxMind reader inside `geoip2.phar`, is read from upstream's own source,
+  never from a hand-written copy. `phpstan.neon` sets `phpVersion` so the
+  *analysis target* is fixed no matter which PHP runs the analyser. Composer
+  sends `GITHUB_TOKEN` to GitHub as a build secret, which no layer keeps,
+  and `.dockerignore` lets in, of `.ci/`, only the PHP probe PHPStan reads
+- **So this repository carries `composer.json` and `composer.lock`, and that
+  deserves an explanation**, because the image's whole claim is that no PHP
+  toolchain reaches it. None of it does. The final stage copies nothing from
+  the `lint` stage, and a plain build never runs it. `vendor/` is gitignored,
+  and `.dockerignore` excludes it too so that a `COPY` written broadly at
+  some later date cannot quietly change the answer. `composer.json` has no
+  `require` section, no `autoload` and no package name on purpose: Composer
+  is asked to install a linter here, not to make this a PHP project
 - Licensing for `composer.json`, `composer.lock` and `renovate.json` lives in
   `.license` sidecars. JSON has no comment syntax, and an SPDX tag written as
   a string value carries the closing quote into the expression, which `reuse`

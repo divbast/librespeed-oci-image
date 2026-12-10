@@ -82,6 +82,28 @@ COPY rootfs/usr/local/share/librespeed-health/index.php /tmp/health.php
 RUN install -D -m 0644 /tmp/login.php /out/librespeed-login/login.php \
     && install -D -m 0644 /tmp/health.php /out/librespeed-health/index.php
 
+# PHPStan over the image's own PHP, with LibreSpeed's tree where the image
+# has it, so each file the image's PHP requires is there and what it uses
+# from upstream is read from upstream's own source. `just lint` builds this
+# stage alone; the image's build never reaches it. PHPStan comes from
+# composer.lock. GitHub serves its download through an API that limits
+# anonymous calls, so Composer sends the token `just lint` holds, as a
+# build secret, which no layer keeps.
+FROM composer:2.11.3@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS lint
+COPY --from=fetch /out/librespeed /var/www/librespeed
+WORKDIR /lint
+COPY composer.json composer.lock ./
+RUN --mount=type=secret,id=github_token,required=true \
+    COMPOSER_AUTH="{\"github-oauth\":{\"github.com\":\"$(cat /run/secrets/github_token)\"}}" \
+    composer install --no-interaction --no-progress
+COPY phpstan.neon ./
+COPY rootfs/usr/local/bin/librespeed-bootstrap rootfs/usr/local/bin/librespeed-health rootfs/usr/local/bin/
+COPY rootfs/usr/local/share/librespeed-health/index.php rootfs/usr/local/share/librespeed-health/
+COPY rootfs/usr/local/share/librespeed-login/login.php rootfs/usr/local/share/librespeed-login/
+COPY test/probe test/probe
+COPY .ci/harness/probe/php/probe.php .ci/harness/probe/php/
+RUN vendor/bin/phpstan analyse --no-progress
+
 FROM ${RUNTIME_IMAGE}
 ARG LIBRESPEED_VERSION
 
