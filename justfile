@@ -31,7 +31,6 @@ setup: ci-checkout
     # Not through the mise exec shell: this is what installs what it runs
     set -euo pipefail
     mise install
-    composer install
 
 # Fetch divbast/ci at the commit the workflows pin, into .ci, and nothing else
 ci-checkout:
@@ -60,7 +59,7 @@ ci-checkout:
 # Every lint gate. Needs a running Docker daemon, for docker build --check
 lint:
     {{ just_executable() }} ci-fresh actions-check workflow-audit actionlint shell-lint go-lint go-test reuse-lint app-lint
-    vendor/bin/phpstan analyse --no-progress
+    docker build --target lint --secret id=github_token,env=GITHUB_TOKEN --output type=cacheonly -f Containerfile .
 
 # Every gate. Run before committing
 ci:
