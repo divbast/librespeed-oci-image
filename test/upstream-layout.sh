@@ -20,6 +20,8 @@
 # changed, with an ERROR line on stderr for each; 2 when TREE is not one
 # directory.
 set -euo pipefail
+# copies() runs inside $(...), where bash otherwise drops set -e
+shopt -s inherit_errexit
 
 if (($# != 1)) || [[ ! -d "${1}" ]]; then
 	echo "usage: ${0} TREE, where TREE is the directory LibreSpeed is checked out in" >&2
