@@ -453,14 +453,13 @@ it alone.
 
 ## Dependency updates
 
-Every input the Containerfile names is pinned: the fetch stage's Debian
-image and the distroless runtime by digest, the FrankenPHP binary by the
-digest of `ghcr.io/divbast/frankenphp:librespeed`, and LibreSpeed by version
-and the commit its tag names. Two packages the fetch stage installs are not:
-`git` and `ca-certificates`, with what they depend on, come from Debian's
-archive as it stands on the day of the build. They only fetch LibreSpeed
-and check its tag; the image takes nothing from that stage but LibreSpeed's
-own files.
+Every input the Containerfile names is pinned: the fetch stage's Docker
+Hardened Images (DHI) git image, the lint stage's DHI Composer image and
+the distroless runtime by digest, the FrankenPHP binary by the digest of
+`ghcr.io/divbast/frankenphp:librespeed`, and LibreSpeed by version and the
+commit its tag names. The fetch stage installs nothing: its image brings
+git and its certificates, which fetch LibreSpeed and check its tag, and
+the image takes nothing from that stage but LibreSpeed's own files.
 
 The binary's own inputs, PHP, Caddy, its plugins, xcaddy, static-php-cli
 and libaom (to an AOM release tag), are pinned in divbast/frankenphp, which
@@ -522,9 +521,11 @@ you, when a Renovate pull request has been open more than 14 days or red or
 pending for more than a day, when Renovate has not succeeded in a day, or when
 two daily runs should have published and did not.
 
-The App, the `renovate` environment holding its key, `LIBRESPEED_AUTOMERGE`
-and this repository's rulesets are all managed from
-[divbast/infra](https://github.com/divbast/infra). A fork needs its own App:
+The App, the `renovate` environment holding its key, `LIBRESPEED_AUTOMERGE`,
+the Docker Hardened Images login (`DHI_USERNAME`, `DHI_TOKEN`) and this
+repository's rulesets are all managed from
+[divbast/infra](https://github.com/divbast/infra). A fork needs its own App,
+and a DHI account's login in the same two names:
 
 1. Create a GitHub App with its webhook turned off and these repository
    permissions: Checks, Commit statuses, Contents, Issues, Pull requests and

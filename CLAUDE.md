@@ -182,24 +182,22 @@ breaking change.
   urgent fix. Neither ever moves `:latest` backwards
   (`divbast-publish-decision`): an older commit would take back whatever the
   newer image fixed. The daily run also catches upstream breakage early — a
-  LibreSpeed tag that moved, or the fetch stage's apt packages changing
-  under it. The FrankenPHP binary cannot surprise it: that moves only by a
+  LibreSpeed tag that moved. The FrankenPHP binary cannot surprise it: that moves only by a
   digest pull request. A new advisory against what is already shipped
   surfaces there as a code scanning alert, not a red run.
   `.github/workflows/stall.yml`, through divbast/ci's `stall.yml`, fails
   each day that updates have stopped flowing: a Renovate PR stuck,
   Renovate silent, or two slots lost in a row
-- **Every input the Containerfile names is pinned, but for the two apt
-  packages the fetch stage installs.** LibreSpeed releases carry no assets,
+- **Every input the Containerfile names is pinned.** LibreSpeed releases carry no assets,
   only GitHub's generated archives, which are not byte-stable, so
   `LIBRESPEED_VERSION` sits directly above `LIBRESPEED_COMMIT`, Renovate's
   regex moves the two in one PR, and the fetch stage checks out the commit
   and fails if the tag no longer names it. The two ARGs must stay adjacent
-  and in that order. The fetch-stage and runtime images are pinned by
-  digest, and so is the FrankenPHP binary. The fetch stage's `git` and
-  `ca-certificates`, and what they depend on, are whatever Debian's archive
-  holds on the day of the build: they only fetch, and nothing of them
-  reaches the image
+  and in that order. The fetch stage's and the lint stage's Docker
+  Hardened Images (`dhi.io/git`, `dhi.io/composer`) and the runtime are
+  pinned by digest, and so is the FrankenPHP binary. The fetch stage
+  installs nothing: its image brings git and its certificates, and
+  nothing of it reaches the image
 - **The FrankenPHP binary is divbast/frankenphp's, by digest.** The runtime
   stage copies it from `ghcr.io/divbast/frankenphp:librespeed@sha256:…`.
   Before `app-check.yml` builds anything, `divbast-verify-images` has gh
@@ -333,8 +331,10 @@ breaking change.
 - **divbast/renovate-config** holds the presets `renovate.json` extends.
   `renovate.json` keeps only LibreSpeed's regex manager and its rule
 - **divbast/infra** holds the org's settings, this repository's rulesets,
-  the `divbast-renovate` App, the `renovate` environment and
-  `LIBRESPEED_AUTOMERGE`
+  the `divbast-renovate` App, the `renovate` environment,
+  `LIBRESPEED_AUTOMERGE` and the Docker Hardened Images login
+  (`DHI_USERNAME`, `DHI_TOKEN`) that the build, the lint and Renovate pass
+  to ci for `dhi.io`
 
 ## Key commands
 
@@ -342,7 +342,8 @@ breaking change.
   pin, then install the pinned toolchain. One command on a
   fresh clone, and again whenever the pin moves; `just lint` fails, naming
   it, when `.ci` is not at the pinned commit (`ci-fresh`)
-- `just build` — build the image locally. It does not verify the images it
+- `just build` — build the image locally, with Docker logged in to
+  `dhi.io`, where the fetch stage's image is. It does not verify the images it
   builds from; `just ci-tools && .ci/bin/divbast-verify-images` does, with
   gh 2.102.0 or newer and cosign from `mise.toml`
 - `just acceptance` — `go test ./test/acceptance/...` against the image
@@ -392,7 +393,8 @@ breaking change.
 - **PHP is a deliberate exception.** PHPStan runs in the Containerfile's
   `lint` stage, not from mise: mise's only PHP backend compiles PHP from
   source, which is minutes added to every CI run in order to analyse a
-  handful of files. The stage builds on the digest-pinned `composer` image,
+  handful of files. The stage builds on Docker Hardened Images' digest-pinned
+  Composer image, with its PHP,
   installs PHPStan from `composer.lock`, and puts LibreSpeed's tree at
   `/var/www/librespeed` as the image has it, so every file the image's PHP
   requires is there and what it uses from upstream, `getPdo()` and the

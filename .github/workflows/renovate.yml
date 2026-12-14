@@ -43,10 +43,16 @@ jobs:
     uses: divbast/ci/.github/workflows/renovate.yml@9fd27bfc27a20a5761b34d6a37ecb10cfe2b7dcd # v5.29.0
     with:
       automerge: ${{ vars.LIBRESPEED_AUTOMERGE == 'enabled' }}
+      # The DHI login, without which dhi.io answers nothing: Renovate looks
+      # up the pins of Docker Hardened Images with it. An app whose
+      # divbast/infra entry has no dhi = true reads both empty, and
+      # Renovate runs with no host rule.
+      dhi-username: ${{ vars.DHI_USERNAME }}
     # The App's key lives in this repository's `renovate` environment, and a
     # called workflow sees an environment secret only when its caller passes
     # it by name.
     secrets:
       RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+      DHI_TOKEN: ${{ secrets.DHI_TOKEN }}
     # Renovate works through the App's token; GITHUB_TOKEN needs nothing.
     permissions: {}
