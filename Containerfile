@@ -9,7 +9,10 @@ ARG LIBRESPEED_VERSION=6.3.2
 ARG LIBRESPEED_COMMIT=8e9bce0726f9a23de2b6fea20f88624054f7adf1
 ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
-FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS fetch
+# Docker Hardened Images' git, by digest, from Docker's own build of
+# Debian: it ships git, its certificates and the shell this stage needs,
+# so the stage installs nothing. Renovate moves the image.
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:b62a5d79ec6ae2ecca97a1a0c884c0213d3fd13becc12857e0c9a35bad9b8475 AS fetch
 ARG LIBRESPEED_VERSION
 ARG LIBRESPEED_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -17,18 +20,11 @@ ARG LIBRESPEED_COMMIT
 # the build instead of shipping a commit no release names. The fetch and
 # the tag lookup each get three retries, 10s, 30s and 90s apart, so one
 # dropped connection does not cost the daily slot.
-# DL3008 asks for apt versions to be pinned. The base is pinned by digest, and
-# git and its certificates only fetch here: nothing from this stage but the
-# checked-out files reaches the image.
-# hadolint ignore=DL3008
 RUN set -eux; \
     retry() { \
         for delay in 10 30 90; do "$@" && return 0; sleep "${delay}"; done; \
         "$@"; \
     }; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates git; \
-    rm -rf /var/lib/apt/lists/*; \
     git init -q /src; \
     retry git -C /src fetch -q --depth 1 \
         https://github.com/librespeed/speedtest.git "${LIBRESPEED_COMMIT}"; \
@@ -85,11 +81,12 @@ RUN install -D -m 0644 /tmp/login.php /out/librespeed-login/login.php \
 # PHPStan over the image's own PHP, with LibreSpeed's tree where the image
 # has it, so each file the image's PHP requires is there and what it uses
 # from upstream is read from upstream's own source. `just lint` builds this
-# stage alone; the image's build never reaches it. PHPStan comes from
-# composer.lock. GitHub serves its download through an API that limits
-# anonymous calls, so Composer sends the token `just lint` holds, as a
-# build secret, which no layer keeps.
-FROM composer:2.11.3@sha256:faffbcaa22e8687143d4d26d474105f78a9ab13cd2835e3292b52d2768d75e50 AS lint
+# stage alone; the image's build never reaches it. The stage runs on
+# Docker Hardened Images' Composer and PHP, by digest, and PHPStan comes
+# from composer.lock. GitHub serves its download through an API that
+# limits anonymous calls, so Composer sends the token `just lint` holds,
+# as a build secret, which no layer keeps.
+FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:ec7997d835f10f03b5cef0f865098325e870fa05495f6b56a2760d789208a543 AS lint
 COPY --from=fetch /out/librespeed /var/www/librespeed
 WORKDIR /lint
 COPY composer.json composer.lock ./

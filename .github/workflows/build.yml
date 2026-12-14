@@ -43,10 +43,17 @@ jobs:
     name: check
     uses: divbast/ci/.github/workflows/app-check.yml@9fd27bfc27a20a5761b34d6a37ecb10cfe2b7dcd # v5.29.0
     with:
+      # The DHI login, without which dhi.io answers nothing: the lint and
+      # the build log in with it to read a Containerfile's Docker Hardened
+      # Images. An app whose divbast/infra entry has no dhi = true reads
+      # both empty, and ci skips the login.
+      dhi-username: ${{ vars.DHI_USERNAME }}
       # The one stage that reaches outside this repository: it fetches
       # LibreSpeed and asks whether its tag still names the pinned commit.
       # The daily slot and the button build it from scratch.
       no-cache-filters: fetch
+    secrets:
+      DHI_TOKEN: ${{ secrets.DHI_TOKEN }}
     permissions:
       contents: read
       attestations: read # verify the attestations of the images the Containerfile builds from
