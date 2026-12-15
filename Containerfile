@@ -86,7 +86,7 @@ RUN install -D -m 0644 /tmp/login.php /out/librespeed-login/login.php \
 # from composer.lock. GitHub serves its download through an API that
 # limits anonymous calls, so Composer sends the token `just lint` holds,
 # as a build secret, which no layer keeps.
-FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:ec7997d835f10f03b5cef0f865098325e870fa05495f6b56a2760d789208a543 AS lint
+FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:d3e8a751f6e5557c7082e764d7d6c05827e8d31c8143f41d44d90a3b73a17bdb AS lint
 COPY --from=fetch /out/librespeed /var/www/librespeed
 WORKDIR /lint
 COPY composer.json composer.lock ./
