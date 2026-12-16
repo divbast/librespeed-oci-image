@@ -168,12 +168,13 @@ breaking change.
   runs every morning, after every merge to main and whenever CI finishes on
   one of its branches, from `.github/workflows/renovate.yml`, which calls
   divbast/ci's `renovate.yml`, as the org's `divbast-renovate` App, managed
-  from `divbast/infra`. After a merge it rebases every open PR left behind
-  main, since GitHub re-runs no checks when a base moves and a green check
-  on a stale base proves nothing. **It merges its own PRs** once every check
-  passes, with a squash, while the repository variable
-  `LIBRESPEED_AUTOMERGE` is `enabled`; any other value stops merging from
-  the next run. A new major of divbast/ci, and a raise of `go.mod`'s `go`
+  from `divbast/infra`. **Each green update joins main's merge queue**,
+  which tests it on top of main and merges it with a squash, which GitHub
+  signs, while the repository variable
+  `LIBRESPEED_AUTOMERGE` is `enabled`; any other value stops queueing from
+  the next run. Renovate rebases an open update only when it conflicts with
+  main, and a PR that fails in the queue is marked red until its next
+  commit. A new major of divbast/ci, and a raise of `go.mod`'s `go`
   line, wait for approval on the Dependency Dashboard first. **A merge never
   publishes.** `build.yml`'s daily run is the publishing slot, through
   divbast/ci's `app-publish.yml`: it publishes main when main moved since
