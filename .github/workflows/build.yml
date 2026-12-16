@@ -2,16 +2,17 @@
 # SPDX-FileCopyrightText: 2026 Aryan Ameri <github@aryan.ameri.coffee>
 
 # Lint, build, test and scan through divbast/ci's app-check.yml on every pull
-# request and in the merge queue, and publish through its app-publish.yml from
-# the daily slot and the button. A merge to main starts no run: the queue has
-# tested the merge already. Both run this repository's own justfile recipes, which import the
-# shared ones from divbast/ci at the commit pinned below.
+# request and in the merge queue, and publish through its app-publish.yml
+# from the daily slot and the button. A merge to main starts no run: the
+# queue has tested the merge already. Both run this repository's own justfile
+# recipes, which import the shared ones from divbast/ci at the commit pinned
+# below.
 
 name: build
 
 on:
   pull_request:
-  # The merge queue's run, on the pull request merged onto main.
+  # The merge queue's run, on main with the pull requests queued ahead of it.
   merge_group:
   schedule:
     #
@@ -32,9 +33,10 @@ on:
 
 permissions: {}
 
-# GitHub keeps one pending run per group, and a newer one replaces it. The
-# event in the group keeps a merge queue run, which has a group of its own,
-# from replacing a pending slot or button run.
+# GitHub keeps one pending run per group, and a newer one replaces it. Each
+# merge queue entry has a ref, and so a group, of its own. The event keeps the
+# button from replacing a pending slot run on main; a pull request's newer run
+# cancels its older one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
