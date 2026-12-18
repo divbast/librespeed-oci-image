@@ -74,6 +74,10 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
+      # Deliberate test of the merge queue's failure path. Never merge.
+      - name: Fail in the merge queue
+        if: github.event_name == 'merge_group'
+        run: exit 1
       - name: Fail unless every needed job succeeded
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
