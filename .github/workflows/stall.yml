@@ -26,7 +26,7 @@ concurrency:
 jobs:
   stall:
     name: stall
-    uses: divbast/ci/.github/workflows/stall.yml@d559793d50179cd7422d58b5d6606b776b5bf8c8 # v7.11.0
+    uses: divbast/ci/.github/workflows/stall.yml@0d00f5561d076e5e990062a6cfab722cb5d73ecd # v7.12.0
     with:
       published: ghcr.io/divbast/librespeed:latest
     permissions:
