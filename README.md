@@ -487,20 +487,20 @@ LibreSpeed's release manager. The pull requests Renovate opens here are:
 - A release of divbast/ci arrives as one pull request that moves every
   workflow's pin of it together.
 
-Renovate merges its own pull requests once every check on one has passed,
-LibreSpeed releases included, while the repository variable
-`LIBRESPEED_AUTOMERGE` is `enabled`. Two kinds first wait for someone to
-approve them on the Dependency Dashboard: a new major version of divbast/ci,
-and a raise of `go.mod`'s `go` line. Any other value of the variable, or
-none, stops merging from the next run, and Renovate goes on opening and
-rebasing pull requests for a person to merge:
+Renovate puts each pull request into the merge queue of `main` once every
+check on one has passed, LibreSpeed releases included, while the repository
+variable `LIBRESPEED_AUTOMERGE` is `enabled`. Two kinds first wait for
+someone to approve them on the Dependency Dashboard: a new major version of
+divbast/ci, and a raise of `go.mod`'s `go` line. Any other value of the
+variable, or none, stops Renovate from enqueuing from the next run, and it
+goes on opening pull requests, and rebasing the ones that conflict, for a
+person to merge:
 
     gh variable set LIBRESPEED_AUTOMERGE --body disabled
 
-Each green update joins the merge queue of `main`, which tests it on top of
-`main` and merges it with a squash, which GitHub signs, because `main`
-accepts only signed commits. Renovate rebases an open update only when it
-conflicts with `main`. A pull request that fails in the queue is marked red
+The queue tests each update on top of `main` and merges it with a squash,
+which GitHub signs, because `main` accepts only signed commits. Renovate
+rebases an open update only when it conflicts with `main`. A pull request that fails in the queue is marked red
 until its next commit.
 
 **At most one new image a day.** A merge does not publish. The daily `build`
@@ -539,7 +539,7 @@ and a DHI account's login in the same two names:
    key generated for the App.
 3. Run the `renovate` workflow by hand once. The Dependency Dashboard issue
    appears, listing every dependency Renovate found.
-4. When you are ready for Renovate to merge on its own, run
+4. When you are ready for Renovate to enqueue pull requests on its own, run
    `gh variable set LIBRESPEED_AUTOMERGE --body enabled`.
 
 ## Verifying the image
