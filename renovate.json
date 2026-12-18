@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>divbast/renovate-config", "github>divbast/renovate-config:app"],
-  "rebaseWhen": "conflicted",
   "customManagers": [
     {
       "customType": "regex",
