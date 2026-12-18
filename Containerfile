@@ -12,7 +12,7 @@ ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45
 # Docker Hardened Images' git, by digest, from Docker's own build of
 # Debian: it ships git, its certificates and the shell this stage needs,
 # so the stage installs nothing. Renovate moves the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:4420b13ae8847667c0db495a7c338a5461b9ead5a70b553fe19c84638192a52a AS fetch
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:2a616c0d42dc6ff5279ed32ab45de86f4b252e4e3a261be680e34a642682c1e4 AS fetch
 ARG LIBRESPEED_VERSION
 ARG LIBRESPEED_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -86,7 +86,7 @@ RUN install -D -m 0644 /tmp/login.php /out/librespeed-login/login.php \
 # from composer.lock. GitHub serves its download through an API that
 # limits anonymous calls, so Composer sends the token `just lint` holds,
 # as a build secret, which no layer keeps.
-FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:6bff10aca8f8d2ee127572970d22688357ef6301ee09270f2d56db8cb24f3ebd AS lint
+FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:8ea05c8072ed817c74e44113bdfed3e2cdfbcad7ee0ddd4210eb1174a6b97cef AS lint
 COPY --from=fetch /out/librespeed /var/www/librespeed
 WORKDIR /lint
 COPY composer.json composer.lock ./
@@ -106,7 +106,7 @@ ARG LIBRESPEED_VERSION
 
 # The binary divbast/frankenphp builds for this image, by digest. CI
 # refuses it unless that repository's own build on main attested it.
-COPY --from=ghcr.io/divbast/frankenphp:librespeed@sha256:1e1db4f387cc1d4bb2eda485f4925f9fd991ca1a856c1f0e68c647dbfc76a8b7 --chmod=0755 /frankenphp /usr/local/bin/frankenphp
+COPY --from=ghcr.io/divbast/frankenphp:librespeed@sha256:88df195d1c8e19fc215064d6e067d3f2397d0a08fb41673147b94321f0740983 --chmod=0755 /frankenphp /usr/local/bin/frankenphp
 COPY --from=fetch --chown=root:root /out/librespeed /var/www/librespeed
 COPY --from=fetch --chown=root:root /out/librespeed-templates /usr/local/share/librespeed-templates
 # The stats login, outside the served tree. Caddy runs it only through the
