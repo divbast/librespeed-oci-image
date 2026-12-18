@@ -5,8 +5,8 @@
 # this order. The release has no assets, only GitHub's generated archives,
 # which are not byte-stable, so the fetch stage checks out the commit and
 # asserts the tag still names it.
-ARG LIBRESPEED_VERSION=6.3.2
-ARG LIBRESPEED_COMMIT=8e9bce0726f9a23de2b6fea20f88624054f7adf1
+ARG LIBRESPEED_VERSION=6.3.3
+ARG LIBRESPEED_COMMIT=3ecb3210ef9b07854f573f5647a615750898e8cd
 ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
 # Docker Hardened Images' git, by digest, from Docker's own build of
