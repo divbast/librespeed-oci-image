@@ -288,6 +288,18 @@ breaking change.
   cannot read as 0, which changes every id. `/healthz` opens the database
   read-only and never creates it
 
+## Two Go modules
+
+- **`test/go.mod`** holds the acceptance suite, its probe, `envdocs` and
+  `upstreamlayout`, and replaces divbast/ci with `../.ci`. `renovate.json`
+  lists it in `ignorePaths` (the presets' list restated), and after each
+  move of ci's pin runs `go run ./cmd/divbast-ci-checkout` then `go -C test
+  mod tidy`
+- **The root module** holds `cmd/divbast-ci-checkout`, ci's file byte for
+  byte, and **never imports divbast/ci**, so Renovate, whose clone has no
+  `.ci`, can move its `go` line. `test/go.mod`'s `go` line does not follow
+  it. Code that imports ci goes under `test/`
+
 ## Where the shared parts live
 
 - **divbast/ci.** `just setup` checks it out into `.ci/`, which git and
@@ -313,8 +325,8 @@ breaking change.
     this repository's root: `divbast-pin`, `divbast-verify-images`,
     `divbast-scan`, `divbast-published-revision`,
     `divbast-publish-decision`, `divbast-stall` and the rest;
-  - the acceptance `harness` and the `contract` suite, which `go.mod`
-    requires through `replace github.com/divbast/ci => ./.ci`, and the
+  - the acceptance `harness` and the `contract` suite, which `test/go.mod`
+    requires through `replace github.com/divbast/ci => ../.ci`, and the
     probes: the static Go core probe the harness builds from
     `harness/probe/core`, and the PHP probe `harness/probe/php/probe.php`,
     beside which `test/probe/app.php` runs;
@@ -347,13 +359,13 @@ breaking change.
   `dhi.io`, where the fetch stage's image is. It does not verify the images it
   builds from; `just ci-tools && .ci/bin/divbast-verify-images` does, with
   gh 2.102.0 or newer and cosign from `mise.toml`
-- `just acceptance` — `go test ./test/acceptance/...` against the image
+- `just acceptance` — `go -C test test ./acceptance/...` against the image
   `just build` wrote, under `ENGINE` (docker unless it says podman).
   `just IMAGE=… acceptance` tests another image. `IMAGE` is a plain value,
   so `IMAGE=… just acceptance` would quietly test the local one. An empty
   `IMAGE` fails rather than skipping. One test:
-  `ENGINE=docker IMAGE=localhost/librespeed:dev mise exec -- go test -run
-  TestRoutes ./test/acceptance/`
+  `ENGINE=docker IMAGE=localhost/librespeed:dev mise exec -- go -C test
+  test -run TestRoutes ./acceptance/`
 - `just test` — build, then the acceptance suite
 - `just lint` — pinact, zizmor, actionlint, ShellCheck and shfmt, the Go
   gates (the compiler, `go vet`, `go fix -diff`, `go mod tidy -diff`,

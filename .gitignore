@@ -5,4 +5,6 @@
 .ci/
 .agents/
 .superpowers/
+# The binary go build ./... writes where it matches one command alone
+/divbast-ci-checkout
 vendor/
