@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>divbast/renovate-config", "github>divbast/renovate-config:app"],
+  "description": "ignorePaths replaces the presets' list, since Renovate does not merge the option, so it is that list with test/go.mod added. test/go.mod replaces github.com/divbast/ci with ../.ci, the checkout just setup makes. Renovate's clone has no .ci, so Go cannot load the module there and Renovate leaves it alone. The root go.mod, which holds cmd/divbast-ci-checkout alone, is read, and Renovate moves its go line.",
+  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**", "**/examples/**", "**/__tests__/**", "**/__fixtures__/**", "**/.mise/locks/**", "**/.config/mise/locks/**", "test/go.mod"],
   "customManagers": [
     {
       "customType": "regex",
@@ -20,6 +22,17 @@
       "labels": ["librespeed"],
       "commitMessagePrefix": "librespeed:",
       "automerge": true
+    },
+    {
+      "description": "The test module builds on divbast/ci's harness from .ci, so a new release of ci can need modules of its own there, or newer ones. The pull request that moves ci's pins runs go run ./cmd/divbast-ci-checkout, which puts divbast/ci at its pinned commit into .ci, then go -C test mod tidy, which brings test/go.mod and test/go.sum up to it. ci's Renovate allows both.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["divbast/ci"],
+      "postUpgradeTasks": {
+        "commands": ["go run ./cmd/divbast-ci-checkout", "go -C test mod tidy"],
+        "fileFilters": ["test/go.mod", "test/go.sum"],
+        "executionMode": "branch",
+        "installTools": { "golang": {} }
+      }
     }
   ]
 }
