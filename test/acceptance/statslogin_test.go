@@ -291,7 +291,8 @@ func TestStatsLogin(t *testing.T) {
 		// Upstream's own check compares a login with stats_password, random
 		// and new on every start. Even sent that very value, by any way of
 		// writing a login, it decides nothing: every POST is login.php's,
-		// whose 403 and 429 upstream never sends, and nobody is logged in.
+		// whose 403 and 429 upstream never sends, or FrankenPHP refuses it
+		// with a 400 before any script runs, and nobody is logged in.
 		generated, err := telemetrySettings(ctx, s.C)
 		if err != nil {
 			generated = err.Error()
@@ -302,12 +303,12 @@ func TestStatsLogin(t *testing.T) {
 		} else {
 			for _, path := range statsPaths {
 				fresh := newBrowser(t, s)
-				reaches := fmt.Sprintf("POST %s with upstream's stats_password reaches login.php", path)
+				reaches := fmt.Sprintf("POST %s with upstream's stats_password reaches login.php or is refused", path)
 				if got, err := fresh.login(ctx, path, secret, nil); err != nil {
 					checks.True(reaches, false, err.Error())
 				} else {
-					checks.True(reaches, got.status == http.StatusForbidden || got.status == http.StatusTooManyRequests,
-						fmt.Sprintf("%d, where login.php answers 403 or 429", got.status))
+					checks.True(reaches, got.status == http.StatusForbidden || got.status == http.StatusTooManyRequests || got.status == http.StatusBadRequest,
+						fmt.Sprintf("%d, where login.php answers 403 or 429 and FrankenPHP refuses with 400", got.status))
 				}
 				page, err := fresh.page(ctx)
 				if err != nil {
