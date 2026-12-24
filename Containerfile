@@ -12,7 +12,7 @@ ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45
 # Docker Hardened Images' git, by digest, from Docker's own build of
 # Debian: it ships git, its certificates and the shell this stage needs,
 # so the stage installs nothing. Renovate moves the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:1c9e1446347890ee2e4dfb33d712df6749ac6576161cb415620ccb2cc19566ac AS fetch
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:a47afa186cf6145ba18a8c90d388551d8b93cf749c7bf5f98692c09b68f56179 AS fetch
 ARG LIBRESPEED_VERSION
 ARG LIBRESPEED_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -86,7 +86,7 @@ RUN install -D -m 0644 /tmp/login.php /out/librespeed-login/login.php \
 # from composer.lock. GitHub serves its download through an API that
 # limits anonymous calls, so Composer sends the token `just lint` holds,
 # as a build secret, which no layer keeps.
-FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:c919ff7261d939be7bee1f182f7c06f18022711b646a3c497f58d4e9f52820d1 AS lint
+FROM dhi.io/composer:2.11.4-debian13-php8.5-dev@sha256:0be352ed834cb69205a30caa885df86edaf132fa24a25897628915cbf9c768be AS lint
 COPY --from=fetch /out/librespeed /var/www/librespeed
 WORKDIR /lint
 COPY composer.json composer.lock ./
