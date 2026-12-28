@@ -12,7 +12,7 @@ ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45
 # Docker Hardened Images' git, by digest, from Docker's own build of
 # Debian: it ships git, its certificates and the shell this stage needs,
 # so the stage installs nothing. Renovate moves the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:a47afa186cf6145ba18a8c90d388551d8b93cf749c7bf5f98692c09b68f56179 AS fetch
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:7e1144bc124dc6e206c60afed17fca2e54aed68aaa974f4472bf109e1e8335c8 AS fetch
 ARG LIBRESPEED_VERSION
 ARG LIBRESPEED_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
