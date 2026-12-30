@@ -165,8 +165,9 @@ breaking change.
   That obligation moves to the base image's own rebuilds — and **nothing in
   this repository collects them on its own.** Rebuilding an unchanged
   Containerfile does not pick them up. **Renovate is the update path**: it
-  runs every morning, after every merge to main and whenever CI finishes on
-  one of its branches, from `.github/workflows/renovate.yml`, which calls
+  is scheduled every 6 hours, and runs after every merge to main and
+  whenever CI finishes on one of its branches, from
+  `.github/workflows/renovate.yml`, which calls
   divbast/ci's `renovate.yml`, as the org's `divbast-renovate` App, managed
   from `divbast/infra`. **Each green update joins main's merge queue**,
   which tests it on top of main and merges it with a squash, which GitHub
@@ -174,7 +175,9 @@ breaking change.
   `LIBRESPEED_AUTOMERGE` is `enabled`; any other value stops queueing from
   the next run. Renovate rebases an open update only when it conflicts with
   main, and a PR that fails in the queue is marked red until its next
-  commit. A new major of divbast/ci, and a raise of `go.mod`'s `go`
+  commit. A scheduled Renovate run rebuilds a failed Renovate pull request,
+  up to 3 times in 7 days, and then it waits for a person. A new major of
+  divbast/ci, and a raise of `go.mod`'s `go`
   line, wait for approval on the Dependency Dashboard first. **A merge never
   publishes.** `build.yml`'s daily run is the publishing slot, through
   divbast/ci's `app-publish.yml`: it publishes main when main moved since
