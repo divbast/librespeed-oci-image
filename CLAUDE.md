@@ -147,7 +147,7 @@ breaking change.
   anything sharing the container's network: under host networking, every
   process on the host. The contract suite reads the kernel's socket tables
   and fails on any other TCP port a process in the container listens on,
-  and on any UDP socket one holds
+  and on any unconnected UDP socket one holds, which anyone could send to
 - **One process tree, always.** FrankenPHP is a single binary containing PHP and
   Caddy, and the entrypoint `pcntl_exec`s it so it inherits PID 1. A dead PHP kills
   the container. Do not add a supervisor, s6, or a second long-running process
